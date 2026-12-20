@@ -325,6 +325,15 @@ footer b{color:#fff;font-family:var(--f-display);font-size:20px;display:block;ma
 #contactBox .ct-h{margin:0 0 6px;font-weight:700}
 
 #inappBar{background:#FFF3CD;color:#5a4300;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;line-height:1.6;position:relative;z-index:50}
+.hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.hero-cta .hero-join{color:#fff;border-color:rgba(233,217,178,.45)}
+.fab-wa{position:fixed;inset-inline-end:16px;bottom:16px;z-index:40;display:flex;align-items:center;gap:8px;background:#0E5A36;color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:11px 16px 11px 14px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.25);min-height:44px}
+.fab-wa svg{width:22px;height:22px;flex:none}
+.fab-wa:hover{background:#0A4429}
+.fab-wa[hidden]{display:none}
+#googleBtn[hidden],#iabNote[hidden],#waHelp[hidden]{display:none}
+@media (max-width:520px){.fab-wa span{display:none}.fab-wa{padding:12px;border-radius:50%}}
+@media print{.fab-wa{display:none}}
 </style>
 </head>
 <body>
@@ -379,6 +388,10 @@ window.KY_CONFIG={
         <div class="stat"><b class="num" id="stP">0</b><span data-t="stat_products">منتج معروض</span></div>
         <div class="stat"><b class="num" id="stV">0</b><span data-t="stat_vendors">مشترك</span></div>
         <div class="stat"><b class="num" id="stC">0</b><span data-t="stat_countries">بلد</span></div>
+      </div>
+      <div class="hero-cta rise d4">
+        <a class="btn btn-brass" href="#products" data-t="hero_browse">تصفّح المنتجات</a>
+        <button class="btn btn-ghost hero-join" type="button" id="heroJoin" data-t="hero_join">اعرض منتجاتك: أول شهر مجاناً</button>
       </div>
     </div>
     <div class="emblem" aria-hidden="true">
@@ -482,12 +495,15 @@ window.KY_CONFIG={
   <div style="padding:28px" id="legalBody"></div>
 </dialog>
 
+<a class="fab-wa" id="fabWa" href="#" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg><span data-t="fab_label">عندك سؤال؟ احكينا</span></a>
+
 <dialog id="authDlg" aria-labelledby="authTitle">
   <button class="x" type="button" id="authClose" aria-label="Close">×</button>
   <div style="padding:28px;display:flex;flex-direction:column;gap:14px">
     <h3 id="authTitle" style="font-size:26px"></h3>
     <div class="tabs" role="group"><button type="button" class="chip" id="tabIn"></button><button type="button" class="chip" id="tabReg"></button></div>
     <button class="btn btn-ghost" type="button" id="googleBtn"></button>
+    <p class="note" id="iabNote" hidden data-t="iab_note">تسجيل الدخول بحساب Google ما بيشتغل من داخل إنستغرام وتيك توك وفيسبوك. سجّل بالإيميل وكلمة السر هون، أو افتح الموقع بالمتصفح.</p>
     <form id="authForm" novalidate style="display:flex;flex-direction:column;gap:12px">
       <div class="f"><label for="aEmail" data-t="f_email">البريد الإلكتروني</label><input id="aEmail" type="email" autocomplete="email" dir="ltr"></div>
       <div class="f"><label for="aPass" data-t="f_pass">كلمة السر</label><input id="aPass" type="password" autocomplete="current-password" dir="ltr"></div>
@@ -496,6 +512,7 @@ window.KY_CONFIG={
         <div class="f"><label for="aWa" data-t="f_wa">رقم واتساب مع رمز الدولة</label><input id="aWa" inputmode="tel" dir="ltr" placeholder="+60 12 345 6789" maxlength="20"></div>
         <div class="fgrid"><div class="f"><label for="aState" data-t="f_state">الولاية</label><select id="aState"></select></div><div class="f"><label for="aCity" data-t="f_city">المدينة</label><input id="aCity" maxlength="40"></div></div>
       </div>
+      <p class="note" id="waHelp" hidden></p>
       <p class="note" id="authLegal" hidden></p>
       <div class="msg" id="authMsg" role="status"></div>
       <button class="btn btn-green" type="submit" id="authSubmit"></button>
@@ -534,7 +551,7 @@ loading:["عم نحمّل...","Loading..."],
 pr_logo:["لوغو المحل","Shop logo"],pr_cover:["صورة الغلاف","Cover photo"],pr_address:["العنوان أو المنطقة (اختياري، بيظهر للجميع)","Address or area (optional, shown publicly)"],pr_ig:["إنستغرام (اسم الحساب فقط)","Instagram (username only)"],pr_fb:["فيسبوك (اسم الصفحة فقط)","Facebook (page name only)"],pr_remove:["حذف الصورة","Remove image"],pr_logo_hint:["صورة مربعة واضحة. بتنضغط تلقائياً.","A clear square image. Auto-compressed."],pr_cover_hint:["صورة عريضة (أفقية). بتنضغط تلقائياً.","A wide (landscape) image. Auto-compressed."],p_img_fail:["ما قدرنا نقرأ هاي الصورة (ممكن صيغتها غير مدعومة أو لسا ما تحمّلت من الجهاز). جرّب صورة تانية أو صوّرها بالكاميرا مباشرة.","Could not read this image (unsupported format or not downloaded yet). Try another photo or take one with the camera."],pr_img_big:["الصورة كبيرة كتير، جرّبي صورة تانية.","Image too large, try another."],sh_ig:["إنستغرام","Instagram"],sh_fb:["فيسبوك","Facebook"],sh_tt:["تيك توك","TikTok"],set_ctt:["تيك توك (اسم الحساب)","TikTok (username)"],sh_wa:["تواصل واتساب","WhatsApp"],
 ct_title:["تواصل معنا","Contact us"],ct_help:["عندك سؤال أو لقيت مشكلة؟ راسلنا:","Have a question or found a problem? Contact us:"],set_contact:["بيانات التواصل (بتظهر بأسفل الموقع)","Contact details (shown in the footer)"],set_cwa:["واتساب الإدارة (مع رمز الدولة)","Admin WhatsApp (with country code)"],set_cig:["إنستغرام (اسم الحساب)","Instagram (username)"],set_cfb:["فيسبوك (اسم الصفحة)","Facebook (page name)"],set_cemail:["بريد التواصل","Contact email"],
 inapp_tip:["أنت فاتح الموقع من داخل تطبيق (واتساب/إنستغرام/فيسبوك). افتحه من متصفح الجهاز (Chrome أو Safari) حتى يبقى حسابك مسجّل وتشتغل كل الميزات.","You opened the site inside an app (WhatsApp/Instagram/Facebook). Open it in your phone browser (Chrome or Safari) so you stay signed in and everything works."],inapp_copy:["انسخ الرابط","Copy link"],
-legal_link:["الشروط والخصوصية","Terms & Privacy"],legal_agree:["بتسجيلك بتوافق على","By registering you agree to the"],legal_close:["إغلاق","Close"],
+legal_link:["الشروط والخصوصية","Terms & Privacy"],hero_browse:["تصفّح المنتجات","Browse products"],hero_join:["اعرض منتجاتك: أول شهر مجاناً","Sell with us: first month free"],iab_note:["تسجيل الدخول بحساب Google ما بيشتغل من داخل إنستغرام وتيك توك وفيسبوك. سجّل بالإيميل وكلمة السر هون، أو افتح الموقع بالمتصفح.","Google sign-in does not work inside Instagram, TikTok or Facebook. Use email and password here, or open the site in your browser."],wa_help:["صعبة عليك؟","Finding this hard?"],wa_help_link:["ابعتلنا صور منتجاتك عالواتساب ومنسجّلك نحن","Send us your product photos on WhatsApp and we will set you up"],wa_help_msg:["مرحبا، بدي سجّل محلي بخان الياسمين","Hi, I would like to register my shop on Khan Al Yasmin"],fab_label:["عندك سؤال؟ احكينا","Questions? Chat with us"],fab_msg:["مرحبا خان الياسمين، عندي سؤال","Hi Khan Al Yasmin, I have a question"],legal_agree:["بتسجيلك بتوافق على","By registering you agree to the"],legal_close:["إغلاق","Close"],
 forgot:["نسيت كلمة السر؟","Forgot password?"],reset_sent:["إذا البريد مسجّل عنا، بعتنا لك رابط لإعادة تعيين كلمة السر. شوف الرسائل غير المرغوبة كمان.","If this email is registered, we sent a password reset link. Check spam too."],reset_need:["اكتب بريدك أولاً.","Enter your email first."],reset_demo:["النسخة التجريبية ما بتبعت بريد.","Demo mode doesn't send emails."],e_many:["محاولات كتيرة. استنى شوي وجرّب.","Too many attempts. Wait a bit and try again."],
 v_verify:["أكّد بريدك الإلكتروني حتى تقدر تضيف منتجات. بعتنا لك رابط التأكيد.","Verify your email so you can add products. We sent you a link."],v_verify_done:["أكّدت البريد","I verified it"],v_verify_resend:["أعد إرسال الرابط","Resend link"],v_verify_sent:["انبعت الرابط، شوف بريدك.","Link sent, check your inbox."],v_verify_not:["لسا ما انأكد البريد. افتح الرابط اللي بعتناه.","Email not verified yet. Open the link we sent."],v_verify_ok:["تمام، انأكد البريد.","Email verified."],
 rp_btn:["بلّغ عن هالمنتج","Report this listing"],rp_title:["بلاغ عن منتج","Report a listing"],rp_reason:["السبب","Reason"],rp_prohibited:["منتج ممنوع أو مخالف","Prohibited or illegal"],rp_scam:["احتيال","Scam"],rp_wrong:["معلومات أو صور خاطئة","Wrong info or photos"],rp_other:["سبب تاني","Other"],rp_note:["تفاصيل (اختياري)","Details (optional)"],rp_send:["إرسال البلاغ","Send report"],rp_done:["شكراً، وصل بلاغك وبنراجعه.","Thanks, we got your report and will review it."],rp_wait:["استنى شوي قبل بلاغ تاني.","Please wait before another report."],
@@ -548,9 +565,9 @@ sell_title:["اعرض منتجاتك بخان الياسمين","List your produ
 price_line:["الشهر الأول مجاني بالكامل، بدون عمولة. بعدها {fee} رينجت بالشهر + {pct}% عمولة على كل صفقة تتم.","The first month is completely free, no commission. After that: RM {fee} per month + {pct}% commission on each completed deal."],
 s1t:["سجّل محلك","Register your shop"],s1b:["بريد وكلمة سر وبيانات المحل.","Email, password and shop details."],
 s2t:["أضف منتجاتك بنفسك","Add your own products"],s2b:["اسم وسعر بالرينجت وصورة ووصف.","Name, price in RM, photo and description."],
-s3t:["منراجع وبتظهر للزبائن","We review, then it goes live"],s3b:["منتأكد من الصورة والوصف قبل العرض.","We check the photo and description first."],
+s3t:["منراجع وبتظهر للزبائن","We review, then it goes live"],s3b:["منتجاتك بتظهر فوراً، ومنراجعها لنتأكد إنه كل شي مزبوط.","Your products go live right away, and we look them over to keep things tidy."],
 s4t:["الزبون بيطلب منك مباشرة","Buyers order from you directly"],s4b:["بتتواصلوا على واتساب، والدفع والتسليم بينكم. بتسجّل الصفقة بلوحتك.","You chat on WhatsApp; payment and delivery are between you. You mark the deal done in your dashboard."],
-join_title:["جاهز تبدأ؟","Ready to start?"],join_sub:["سجّل محلك بدقيقة وأضف منتجاتك بنفسك. بعد موافقتنا بتظهر للزبائن.","Register in a minute and add your own products. Once approved they go live."],join_btn:["سجّل محلك مجاناً","Register your shop free"],
+join_title:["جاهز تبدأ؟","Ready to start?"],join_sub:["سجّل محلك بدقيقة وأضف منتجاتك بنفسك، وبتظهر للزبائن فوراً.","Register in a minute and add your own products. They go live right away."],join_btn:["سجّل محلك مجاناً","Register your shop free"],
 platform_note:["خان الياسمين منصة عرض فقط. الدفع والتسليم والشحن بيتم بينك وبين الزبون مباشرة.","Khan Al Yasmin is a listing platform only. Payment, delivery and shipping happen directly between you and the buyer."],
 foot:["منصة عرض للمنتجات السورية بماليزيا. البيع والدفع والتسليم بيتم مباشرة بين الزبون والبائع، ولا نستلم ولا نشحن. كل بائع مسؤول عن منتجه.","A showcase for Syrian products in Malaysia. Sales, payment and delivery happen directly between buyer and seller; we don't hold or ship goods. Each seller is responsible for their products."],
 /* auth */
@@ -571,10 +588,10 @@ st_pending:["قيد المراجعة","In review"],st_approved:["معروض","Li
 v_title:["لوحة محلي","My shop dashboard"],v_setup:["كمّل بيانات محلك","Complete your shop details"],v_setup_sub:["خطوة وحدة وبتبدأ بشهر مجاني.","One step and your free month begins."],
 v_trial:["فترة تجريبية مجانية: باقي {n} يوم (بدون اشتراك وبدون عمولة).","Free trial: {n} days left (no subscription, no commission)."],
 v_active:["اشتراكك فعّال لحد {date} (باقي {n} يوم).","Your subscription is active until {date} ({n} days left)."],
-v_overdue:["انتهى اشتراكك، ومنتجاتك مخفية عن الزبائن لحد ما تسدّد.","Your subscription has ended and your products are hidden until you pay."],
+v_overdue:["انتهت مدة اشتراكك. ادفع الاشتراك من تبويب الدفع ليتجدد، ومنتجاتك لسا ظاهرة للزبائن.","Your subscription period has ended. Pay from the billing tab to renew; your products are still live."],
 v_pay_now:["سدّد الآن","Pay now"],tab_products:["منتجاتي","My products"],tab_deals:["الصفقات","Deals"],tab_billing:["الاشتراك والدفع","Billing"],tab_profile:["بيانات المحل","Shop profile"],
 p_add:["إضافة منتج","Add a product"],p_edit:["تعديل المنتج","Edit product"],p_name_ar:["اسم المنتج بالعربي","Product name (Arabic)"],p_name_en:["اسم المنتج بالإنجليزي (اختياري)","Product name (English, optional)"],p_cat:["التصنيف","Category"],p_price:["السعر (رينجت RM)","Price (RM)"],p_desc:["وصف قصير","Short description"],p_img:["صورة المنتج","Product photo"],p_img_hint:["صورة واضحة (JPG أو PNG)، أي حجم بتنضغط تلقائياً. لازم تظهر صغيرة تحت هون قبل الحفظ.","A clear JPG or PNG, any size (auto-compressed). It must appear as a small preview here before saving."],
-p_save:["حفظ وإرسال للمراجعة","Save and send for review"],p_cancel:["إلغاء","Cancel"],p_saved_edit:["تم الحفظ. تعديلك قيد المراجعة، وبيرجع يظهر للزبائن بعد الموافقة.","Saved. Your edit is in review and will show again once approved."],p_saved:["تم الحفظ. المنتج قيد المراجعة.","Saved. The product is in review."],p_none:["ما أضفت منتجات لسا.","You haven't added any products yet."],p_need_name:["اكتب اسم المنتج.","Enter a product name."],
+p_save:["حفظ ونشر","Save and publish"],p_cancel:["إلغاء","Cancel"],p_saved_edit:["تم حفظ التعديل، وصار ظاهر للزبائن.","Saved. Your changes are live."],p_saved:["تم الحفظ، ومنتجك صار ظاهر للزبائن.","Saved. Your product is live."],p_none:["ما أضفت منتجات لسا.","You haven't added any products yet."],p_need_name:["اكتب اسم المنتج.","Enter a product name."],
 a_edit:["تعديل","Edit"],a_pause:["إيقاف","Pause"],a_resume:["استئناف","Resume"],a_delete:["حذف","Delete"],a_sure:["متأكد؟ اضغط مرة ثانية","Sure? Tap again"],
 d_none:["ما في طلبات لسا. أول ما حدا يطلب منتجاً بتظهر هون.","No orders yet. They'll show up here when someone orders."],d_requested:["طلب جديد","New order"],d_completed:["تمت الصفقة","Completed"],d_cancelled:["ملغية","Cancelled"],
 d_amount:["قيمة الصفقة (RM)","Deal amount (RM)"],d_done:["تم البيع","Mark sold"],d_cancel:["إلغاء الطلب","Cancel order"],d_comm:["العمولة: {c} (نسبة {r}%)","Commission: {c} ({r}%)"],d_free:["بدون عمولة (فترة مجانية)","No commission (free trial)"],d_qty:["الكمية","Qty"],
@@ -585,9 +602,9 @@ ps_submitted:["بانتظار التأكيد","Awaiting confirmation"],ps_confir
 pr_save:["حفظ","Save"],saved:["تم الحفظ.","Saved."],
 /* admin */
 adm_title:["لوحة الإدارة","Admin dashboard"],tab_a_products:["المنتجات","Products"],tab_a_vendors:["المحلات","Shops"],tab_a_deals:["الصفقات","Deals"],tab_a_pay:["الدفعات","Payments"],tab_a_set:["الإعدادات","Settings"],
-k_vendors:["محلات","Shops"],k_trial:["بفترة مجانية","On free trial"],k_active:["مشتركة","Subscribed"],k_overdue:["منتهية","Overdue"],k_pending:["منتجات للمراجعة","Products to review"],k_comm:["عمولات مستحقة","Commission outstanding"],
+k_vendors:["محلات","Shops"],k_trial:["بفترة مجانية","On free trial"],k_active:["مشتركة","Subscribed"],k_overdue:["منتهية","Overdue"],k_pending:["جديد أو معدّل، بانتظار نظرتك","New or edited, to look over"],k_newpay:["إشعارات دفع جديدة","New payment notices"],st_review:["بانتظار نظرتك","To look over"],ad_reviewed:["تمت المراجعة ✓","Mark as checked"],ad_vhide:["إخفاء المحل","Hide shop"],ad_vshow:["إظهار المحل","Show shop"],k_vhidden:["مخفي","Hidden"],v_hidden:["محلك مخفي حالياً من الإدارة. تواصل معنا لنرجّعه.","Your shop is hidden by the admin for now. Contact us to bring it back."],p_hidden_lock:["هالمنتج مخفي من الإدارة. تواصل معنا إذا بدك ترجّعه.","This product was hidden by the admin. Contact us to bring it back."],pay_wa:["خبّرنا عالواتساب إنك دفعت","Tell us on WhatsApp"],pay_wa_text:["مرحبا، بعتت إشعار دفع على خان الياسمين: RM {a} — {shop} — رقم العملية: {ref}","Hi, I sent a payment notice on Khan Al Yasmin: RM {a} — {shop} — ref: {ref}"],k_comm:["عمولات مستحقة","Commission outstanding"],
 ad_approve:["موافقة","Approve"],ad_reject:["إخفاء","Hide"],ad_show:["إظهار","Unhide"],ad_none:["ما في شي هون.","Nothing here."],ad_filter:["الحالة","Status"],
-ad_ext:["+٣٠ يوم","+30 days"],ad_stop:["إيقاف الآن","Suspend now"],ad_confirm:["تأكيد","Confirm"],ad_deny:["رفض","Reject"],ad_proof:["الإيصال","Receipt"],
+ad_ext:["تجديد من عندي +٣٠ يوم","Renew +30 days"],ad_stop:["إيقاف الآن","Suspend now"],ad_confirm:["تأكيد","Confirm"],ad_deny:["رفض","Reject"],ad_proof:["الإيصال","Receipt"],
 set_fee:["الاشتراك الشهري (RM)","Monthly fee (RM)"],set_rate:["نسبة العمولة على كل صفقة (%)","Commission per deal (%)"],set_tng:["رقم Touch 'n Go","Touch 'n Go number"],set_bank:["اسم البنك ورقم الحساب","Bank name and account number"],set_holder:["اسم صاحب الحساب","Account holder"],set_note:["ملاحظة للبائعين (اختياري)","Note to sellers (optional)"],
 set_hint:["هالأرقام بتظهر للبائعين وبتتطبق على الصفقات الجديدة.","These show to sellers and apply to new deals."],
 set_fee_err:["اكتب أرقام صحيحة.","Enter valid numbers."],
@@ -613,7 +630,7 @@ function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorag
 var S={lang:ls("ky_lang")==="en"?"en":"ar",cat:"all",state:"all",q:"",sort:"new",
  user:null,isAdmin:false,authReady:false,vendors:{},pub:[],settings:null,reports:[],openPid:null,
  myProducts:[],deals:[],payments:[],aProducts:[],loaded:{},failed:false,
- view:"home",vtab:"products",atab:"products",afilter:"pending",edit:null,confirmId:null,pf:{},authMode:"signin",pvMode:""};
+ view:"home",vtab:"products",atab:"products",afilter:"review",edit:null,confirmId:null,pf:{},authMode:"signin",pvMode:""};
 var B=null,userUnsubs=[];
 function $(id){return document.getElementById(id)}
 function t(k,v){var a=T[k];var s=a?a[S.lang==="en"?1:0]:k;if(v)for(var x in v)s=s.split("{"+x+"}").join(v[x]);return s}
@@ -698,7 +715,7 @@ function vendorOf(id){return S.vendors[id]||null}
 function vStatus(v){var n=B.now();if(n<v.trialEndsAt)return"trial";if(n<v.accessUntil)return"active";return"overdue"}
 function daysLeft(v){return Math.max(0,Math.ceil((v.accessUntil-B.now())/DAY))}
 function rateFor(v){return B.now()<v.trialEndsAt?0:(Number(st().commissionRate)||0)}
-function publicList(){return S.pub.filter(function(p){var v=S.vendors[p.ownerId];return p.status==="approved"&&v&&B.now()<v.accessUntil})}
+function publicList(){return S.pub.filter(function(p){var v=S.vendors[p.ownerId];return p.status==="approved"&&v&&!v.hidden})}
 function commOf(vid){var earned=0,paid=0;S.deals.forEach(function(d){if(d.vendorId===vid&&d.status==="completed")earned+=Number(d.commission)||0});S.payments.forEach(function(p){if(p.vendorId===vid&&p.kind==="commission"&&p.status==="confirmed")paid+=Number(p.amount)||0});return{earned:r2(earned),paid:r2(paid),due:Math.max(0,r2(earned-paid))}}
 
 /* ================= static text ================= */
@@ -745,7 +762,7 @@ function renderGrid(){
 }
 var cardIO=null;
 function observeCards(){var cs=document.querySelectorAll(".grid .card");if(!("IntersectionObserver"in window)||REDUCE){cs.forEach(function(c){c.classList.add("in")});return}if(!cardIO)cardIO=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");cardIO.unobserve(e.target)}})},{rootMargin:"0px 0px -8% 0px"});cs.forEach(function(c,i){c.style.transition="transform .9s cubic-bezier(.2,.7,.2,1) "+((i%4)*80)+"ms, box-shadow .35s, border-color .35s";cardIO.observe(c)})}
-function activeVendors(){return Object.keys(S.vendors).map(function(k){return Object.assign({id:k},S.vendors[k])}).filter(function(v){return B.now()<v.accessUntil})}
+function activeVendors(){return Object.keys(S.vendors).map(function(k){return Object.assign({id:k},S.vendors[k])}).filter(function(v){return !v.hidden})}
 function renderVendors(){
  var counts={};publicList().forEach(function(p){counts[p.ownerId]=(counts[p.ownerId]||0)+1});
  var arr=activeVendors().filter(function(v){return counts[v.id]}).sort(function(a,b){return counts[b.id]-counts[a.id]});
@@ -771,8 +788,9 @@ function renderDemoBar(){
  b.appendChild(el("button",{type:"button",text:t("demo_days"),on:{click:function(){B.skip(30)}}}));
  b.appendChild(el("button",{type:"button",text:t("demo_reset"),on:{click:function(){if(confirm(t("confirm_reset")))B.reset()}}}));
 }
-function tryOpenPid(){if(!S.openPid||!S.loaded.pub)return;var p=S.pub.filter(function(x){return x.id===S.openPid})[0];S.openPid=null;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}if(p&&vStatus(vendorOf(p.ownerId)||{})!=="overdue")openDlg(p)}
+function tryOpenPid(){if(!S.openPid||!S.loaded.pub)return;var p=S.pub.filter(function(x){return x.id===S.openPid})[0];S.openPid=null;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}if(p){var pv=vendorOf(p.ownerId);if(pv&&!pv.hidden)openDlg(p)}}
 function renderContact(){
+ var fw=$("fabWa"),fl=waLink(st().cWa,t("fab_msg"));if(fw){fw.hidden=!fl;if(fl)fw.href=fl}
  var b=$("contactBox");if(!b)return;clear(b);var s=st(),wa=waLink(s.cWa,""),ig=handle(s.cIg),fb=fbPath(s.cFb),tt=handle(s.cTt),em=String(s.cEmail||"").trim();
  if(!wa&&!ig&&!fb&&!tt&&!/^[^@\s]+@[^@\s]+$/.test(em))return;
  b.appendChild(el("p",{cls:"ct-h",text:t("ct_help")}));var r=el("div",{cls:"shoplinks"});
@@ -856,12 +874,15 @@ $("dlg").addEventListener("click",function(e){if(e.target===this)this.close()});
 function authTexts(){
  var reg=S.authMode==="register";$("authTitle").textContent=t(reg?"auth_reg":"auth_in");
  $("tabIn").textContent=t("auth_in");$("tabReg").textContent=t("auth_reg");$("tabIn").setAttribute("aria-pressed",String(!reg));$("tabReg").setAttribute("aria-pressed",String(reg));
- $("regFields").hidden=!reg;$("googleBtn").textContent=t("auth_google");$("authSubmit").textContent=t(reg?"auth_reg":"auth_in");
+ $("regFields").hidden=!reg;$("googleBtn").textContent=t("auth_google");
+ var iab=/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Bytedance|Line\//i.test(navigator.userAgent||"");$("googleBtn").hidden=iab;$("iabNote").hidden=!iab;
+ var wh=$("waHelp"),hl=waLink(st().cWa,t("wa_help_msg"));clear(wh);wh.hidden=!(reg&&hl);if(reg&&hl){wh.appendChild(document.createTextNode(t("wa_help")+" "));wh.appendChild(el("a",{href:hl,target:"_blank",rel:"noopener",text:t("wa_help_link")}))}$("authSubmit").textContent=t(reg?"auth_reg":"auth_in");
  $("aPass").setAttribute("autocomplete",reg?"new-password":"current-password");
  $("authHint").textContent=B&&B.mode==="demo"?t("demo_hint"):"";
  $("forgotBtn").textContent=t("forgot");$("forgotBtn").hidden=reg;
  var ln=$("authLegal");clear(ln);ln.hidden=!reg;if(reg){ln.appendChild(document.createTextNode(t("legal_agree")+" "));ln.appendChild(el("button",{type:"button",cls:"linkbtn",text:t("legal_link"),on:{click:openLegal}}))}
 }
+document.addEventListener("click",function(e){var hj=e.target&&e.target.closest&&e.target.closest("#heroJoin");if(!hj)return;if(S.user)location.hash=S.isAdmin?"admin":"vendor";else openAuth("register")});
 function openAuth(mode){S.authMode=mode||"signin";setMsg("authMsg","");authTexts();var d=$("authDlg");if(!d.open){if(typeof d.showModal==="function")d.showModal();else d.setAttribute("open","")}}
 $("forgotBtn").addEventListener("click",function(){
  var em=$("aEmail").value.trim();if(!em){setMsg("authMsg",t("reset_need"),"err");return}
@@ -931,7 +952,7 @@ function buildShop(p){
 }
 function refreshShop(){
  var v=vendorOf(S.shopId),h=$("shopHead"),g=$("shopGrid");if(!h)return;clear(h);clear(g);
- if(!v||B.now()>=v.accessUntil){h.appendChild(el("p",{text:t("ad_none")}));return}
+ if(!v||v.hidden){h.appendChild(el("p",{text:t("ad_none")}));return}
  S.covers=S.covers||{};var id=S.shopId;
  if(!(id in S.covers)){S.covers[id]=null;B.get("vendorCovers",id).then(function(x){S.covers[id]=x&&safeImg(x.img)||"";if(S.view==="shop"&&S.shopId===id)refreshShop()}).catch(function(){S.covers[id]=""})}
  var cv=S.covers[id];if(cv)h.appendChild(el("div",{cls:"shopcover"},[el("img",{src:cv,alt:""})]));
@@ -967,7 +988,7 @@ function refreshVendor(){
  if((S.pvMode==="setup"&&mine)||(S.pvMode==="main"&&!mine)){buildPanel();return}
  if(S.pvMode!=="main"||!mine)return;S.vendor=mine;
  var b=$("vBanner");if(!b)return;clear(b);var s=vStatus(mine),n=daysLeft(mine);
- var txt=s==="trial"?t("v_trial",{n:Math.ceil((mine.trialEndsAt-B.now())/DAY)}):s==="active"?t("v_active",{n:n,date:fdate(mine.accessUntil)}):t("v_overdue");
+ var txt=s==="trial"?t("v_trial",{n:Math.ceil((mine.trialEndsAt-B.now())/DAY)}):s==="active"?t("v_active",{n:n,date:fdate(mine.accessUntil)}):t("v_overdue");if(mine.hidden){txt=t("v_hidden");s="overdue"}
  var ban=el("div",{cls:"banner "+s},[el("span",{text:txt})]);
  if(s==="overdue"||(s!=="trial"&&n<=5)||(s==="trial"&&Math.ceil((mine.trialEndsAt-B.now())/DAY)<=5))ban.appendChild(el("button",{type:"button",cls:"btn "+(s==="overdue"?"btn-red":"btn-green"),text:t("v_pay_now"),on:{click:function(){S.vtab="billing";showVTab()}}}));
  b.appendChild(ban);
@@ -1001,7 +1022,8 @@ function saveProduct(msg,btn){
  if(!nameAr&&!nameEn){setMsg(msg,t("p_need_name"),"err");return}
  var price=Number($("pPrice").value)||0;if(price<0||price>1000000){setMsg(msg,t("e_fill"),"err");return}
  var e=S.edit,cur=e?S.myProducts.filter(function(x){return x.id===e})[0]:null;
- var data={ownerId:S.user.uid,name_ar:nameAr||nameEn,name_en:nameEn,cat:$("pCat").value,price:price,desc:$("pDesc").value.trim(),thumb:S.pf.thumb||(cur&&cur.thumb)||"",status:"pending",approved:cur?!!cur.approved:false,createdAt:cur?cur.createdAt:Date.now(),updatedAt:Date.now()};
+ if(cur&&cur.status==="hidden"){setMsg(msg,t("p_hidden_lock"),"err");return}
+ var data={ownerId:S.user.uid,name_ar:nameAr||nameEn,name_en:nameEn,cat:$("pCat").value,price:price,desc:$("pDesc").value.trim(),thumb:S.pf.thumb||(cur&&cur.thumb)||"",status:cur&&cur.status==="paused"?"paused":"approved",approved:true,reviewed:false,createdAt:cur?cur.createdAt:Date.now(),updatedAt:Date.now()};
  btn.disabled=true;
  var op=cur?B.update("products",cur.id,data).then(function(){notify("✏️ منتج معدّل بانتظار الموافقة: "+(data.name_ar||data.name_en));return cur.id}):B.add("products",data).then(function(id){notify("📦 منتج جديد بانتظار الموافقة: "+(data.name_ar||data.name_en)+(S.vendor&&S.vendor.shop?" — "+S.vendor.shop:""));return id});
  op.then(function(id){if(S.pf.img)return B.set("productImages",id,{ownerId:S.user.uid,img:S.pf.img})}).then(function(){var wasEdit=!!cur;S.resetPF();setMsg(msg,t(wasEdit?"p_saved_edit":"p_saved"),"ok")}).catch(function(er){setMsg(msg,errMsg(er),"err")}).then(function(){btn.disabled=false});
@@ -1012,9 +1034,9 @@ function refreshVProducts(){
  if(!S.myProducts.length){L.appendChild(el("p",{cls:"note",text:t("p_none")}));return}
  S.myProducts.slice().sort(function(a,b){return(b.createdAt||0)-(a.createdAt||0)}).forEach(function(p){
   var th=safeImg(p.thumb),acts=el("div",{cls:"acts"});
-  acts.appendChild(el("button",{type:"button",cls:"btn btn-ghost",text:t("a_edit"),on:{click:function(){startEdit(p)}}}));
+  if(p.status!=="hidden")acts.appendChild(el("button",{type:"button",cls:"btn btn-ghost",text:t("a_edit"),on:{click:function(){startEdit(p)}}}));
   if(p.status==="approved")acts.appendChild(el("button",{type:"button",cls:"btn btn-ghost",text:t("a_pause"),on:{click:function(){B.update("products",p.id,{status:"paused"})}}}));
-  if(p.status==="paused"&&p.approved)acts.appendChild(el("button",{type:"button",cls:"btn btn-ghost",text:t("a_resume"),on:{click:function(){B.update("products",p.id,{status:"approved"})}}}));
+  if(p.status==="paused")acts.appendChild(el("button",{type:"button",cls:"btn btn-ghost",text:t("a_resume"),on:{click:function(){B.update("products",p.id,{status:"approved"})}}}));
   var del=el("button",{type:"button",cls:"btn btn-ghost",text:S.confirmId===p.id?t("a_sure"):t("a_delete"),on:{click:function(){if(S.confirmId!==p.id){S.confirmId=p.id;refreshVProducts();return}S.confirmId=null;B.del("productImages",p.id).catch(function(){}).then(function(){return B.del("products",p.id)})}}});
   if(S.confirmId===p.id)del.style.borderColor="var(--red)";acts.appendChild(del);
   L.appendChild(el("div",{cls:"row"},[th?el("img",{src:th,alt:""}):el("span",{cls:"thumb",style:"background:"+catOf(p.cat).tone}),el("div",{cls:"meta"},[el("b",{text:pName(p)}),el("span",{text:catOf(p.cat)[S.lang]+" · "+(p.price>0?rm(p.price):t("ask_price"))})]),el("span",{cls:"pill"+(p.status==="approved"?" on":p.status==="hidden"?" bad":""),text:t("st_"+p.status)}),acts]));
@@ -1043,13 +1065,13 @@ function payInstructions(){var s=st(),lines=[];if(s.tng)lines.push("Touch 'n Go:
 function buildVBilling(sec){
  sec.appendChild(el("div",{id:"bSummary"}));
  var box=el("div",{cls:"box"});box.appendChild(el("h3",{text:t("bl_how")}));box.appendChild(el("div",{id:"bHow"}));
- var kind=el("select",{id:"payKind"},[el("option",{value:"subscription",text:t("pay_sub")}),el("option",{value:"commission",text:t("pay_comm")})]),amount=el("input",{id:"payAmt",type:"number",min:"1",step:"0.01",dir:"ltr",inputmode:"decimal"}),method=el("select",{id:"payMethod"},[el("option",{value:"tng",text:t("m_tng")}),el("option",{value:"bank",text:t("m_bank")}),el("option",{value:"card",text:t("m_card")})]),ref=el("input",{id:"payRef",maxlength:"60"}),proof=el("input",{id:"payProof",type:"file",accept:"image/*"}),msg=el("div",{cls:"msg",role:"status"}),btn=el("button",{type:"submit",cls:"btn btn-green",text:t("pay_send")});
+ var kind=el("select",{id:"payKind"},[el("option",{value:"subscription",text:t("pay_sub")}),el("option",{value:"commission",text:t("pay_comm")})]),amount=el("input",{id:"payAmt",type:"number",min:"1",step:"0.01",dir:"ltr",inputmode:"decimal"}),method=el("select",{id:"payMethod"},[el("option",{value:"tng",text:t("m_tng")}),el("option",{value:"bank",text:t("m_bank")}),el("option",{value:"card",text:t("m_card")})]),ref=el("input",{id:"payRef",maxlength:"60"}),proof=el("input",{id:"payProof",type:"file",accept:"image/*"}),msg=el("div",{cls:"msg",role:"status"}),btn=el("button",{type:"submit",cls:"btn btn-green",text:t("pay_send")}),waBox=el("div",{style:"margin-top:10px"});
  var pf={};
  kind.addEventListener("change",function(){amount.value=kind.value==="subscription"?(Number(st().monthlyFee)||""):(commOf(S.user.uid).due||"")});
  proof.addEventListener("change",function(){var f=proof.files&&proof.files[0];if(!f){pf.proof="";return}shrinkTo(f,900,.6,120000).then(function(u){pf.proof=u}).catch(function(){pf.proof=""})});
- var f=el("form",{novalidate:"novalidate",style:"margin-top:12px"},[el("div",{cls:"fgrid"},[field("payKind","pay_kind",kind),field("payAmt","pay_amount",amount),field("payMethod","pay_method",method),field("payRef","pay_ref",ref),field("payProof","pay_proof",proof,"full")]),el("div",{cls:"formfoot"},[btn,msg])]);
+ var f=el("form",{novalidate:"novalidate",style:"margin-top:12px"},[el("div",{cls:"fgrid"},[field("payKind","pay_kind",kind),field("payAmt","pay_amount",amount),field("payMethod","pay_method",method),field("payRef","pay_ref",ref),field("payProof","pay_proof",proof,"full")]),el("div",{cls:"formfoot"},[btn,msg]),waBox]);
  f.addEventListener("submit",function(e){e.preventDefault();var a=Number(amount.value);if(!(a>0)||ref.value.trim().length<2){setMsg(msg,t("e_fill"),"err");return}btn.disabled=true;
-  B.add("payments",{vendorId:S.user.uid,kind:kind.value,amount:a,method:method.value,ref:ref.value.trim(),proof:pf.proof||"",status:"submitted",createdAt:Date.now()}).then(function(){notify("💰 دفعة جديدة بانتظار التأكيد: RM "+a+" — "+(S.vendor&&S.vendor.shop||""));f.reset();pf.proof="";setMsg(msg,t("pay_sent"),"ok")}).catch(function(er){setMsg(msg,errMsg(er),"err")}).then(function(){btn.disabled=false})});
+  B.add("payments",{vendorId:S.user.uid,kind:kind.value,amount:a,method:method.value,ref:ref.value.trim(),proof:pf.proof||"",status:"submitted",createdAt:Date.now()}).then(function(){notify("💰 دفعة جديدة بانتظار التأكيد: RM "+a+" — "+(S.vendor&&S.vendor.shop||""));var wa=waLink(st().cWa,t("pay_wa_text",{a:a,shop:(S.vendor&&S.vendor.shop||""),ref:ref.value.trim()}));f.reset();pf.proof="";setMsg(msg,t("pay_sent"),"ok");clear(waBox);if(wa)waBox.appendChild(el("a",{cls:"btn btn-green",href:wa,target:"_blank",rel:"noopener",text:t("pay_wa")}))}).catch(function(er){setMsg(msg,errMsg(er),"err")}).then(function(){btn.disabled=false})});
  box.appendChild(f);sec.appendChild(box);sec.appendChild(el("div",{id:"payList",cls:"box"}));
 }
 function refreshVBilling(){
@@ -1090,27 +1112,29 @@ function refreshAdmin(){
  var kb=$("aKpis");if(!kb)return;clear(kb);
  var vs=Object.keys(S.vendors).map(function(k){return Object.assign({id:k},S.vendors[k])}),cnt={trial:0,active:0,overdue:0};vs.forEach(function(v){cnt[vStatus(v)]++});
  var due=0;vs.forEach(function(v){due+=commOf(v.id).due});
- kb.appendChild(el("div",{cls:"kpis"},[kpi(vs.length,t("k_vendors")),kpi(cnt.trial,t("k_trial")),kpi(cnt.active,t("k_active")),kpi(cnt.overdue,t("k_overdue")),kpi(S.aProducts.filter(function(p){return p.status==="pending"}).length,t("k_pending")),kpi(rm(due),t("k_comm"))]));
+ kb.appendChild(el("div",{cls:"kpis"},[kpi(vs.length,t("k_vendors")),kpi(cnt.trial,t("k_trial")),kpi(cnt.active,t("k_active")),kpi(cnt.overdue,t("k_overdue")),kpi(S.aProducts.filter(toReview).length,t("k_pending")),kpi(S.payments.filter(function(p){return p.status==="submitted"}).length,t("k_newpay")),kpi(rm(due),t("k_comm"))]));
  var tb=$("aTabs");clear(tb);tb.appendChild(tabs([["products","tab_a_products"],["vendors","tab_a_vendors"],["deals","tab_a_deals"],["payments","tab_a_pay"],["reports","tab_a_rep"],["settings","tab_a_set"]],S.atab,function(k){S.atab=k;S.setBuilt=false;refreshAdmin()}));
  if(S.atab==="settings"){if(!S.setBuilt){S.setBuilt=true;adminSettings($("aBody"))}return}
  var b=$("aBody");clear(b);var box=el("div",{cls:"box"});b.appendChild(box);
  if(S.atab==="products")adminProducts(box);else if(S.atab==="vendors")adminVendors(box,vs);else if(S.atab==="deals")adminDeals(box);else if(S.atab==="reports")adminReports(box);else adminPayments(box);
 }
+function toReview(p){return p.status==="pending"||p.reviewed===false}
 function adminProducts(box){
- var sel=el("select",{"aria-label":t("ad_filter")},[["pending","st_pending"],["approved","st_approved"],["hidden","st_hidden"],["paused","st_paused"],["all","all"]].map(function(o){return el("option",{value:o[0],text:t(o[1])})}));sel.value=S.afilter;sel.addEventListener("change",function(){S.afilter=sel.value;refreshAdmin()});box.appendChild(sel);
- var L=S.aProducts.filter(function(p){return S.afilter==="all"||p.status===S.afilter}).sort(function(a,b){return(b.createdAt||0)-(a.createdAt||0)});
+ var sel=el("select",{"aria-label":t("ad_filter")},[["review","st_review"],["pending","st_pending"],["approved","st_approved"],["hidden","st_hidden"],["paused","st_paused"],["all","all"]].map(function(o){return el("option",{value:o[0],text:t(o[1])})}));sel.value=S.afilter;sel.addEventListener("change",function(){S.afilter=sel.value;refreshAdmin()});box.appendChild(sel);
+ var L=S.aProducts.filter(function(p){return S.afilter==="all"||(S.afilter==="review"?toReview(p):p.status===S.afilter)}).sort(function(a,b){return(b.createdAt||0)-(a.createdAt||0)});
  if(!L.length)box.appendChild(el("p",{cls:"note",text:t("ad_none")}));
  L.forEach(function(p){var v=vendorOf(p.ownerId)||{},th=safeImg(p.thumb),acts=el("div",{cls:"acts"});
-  if(p.status!=="approved")acts.appendChild(el("button",{type:"button",cls:"btn btn-green",text:t(p.status==="hidden"?"ad_show":"ad_approve"),on:{click:function(){B.update("products",p.id,{status:"approved",approved:true})}}}));
-  if(p.status!=="hidden")acts.appendChild(el("button",{type:"button",cls:"btn btn-ghost",text:t("ad_reject"),on:{click:function(){B.update("products",p.id,{status:"hidden"})}}}));
+  if(p.status!=="approved")acts.appendChild(el("button",{type:"button",cls:"btn btn-green",text:t(p.status==="hidden"?"ad_show":"ad_approve"),on:{click:function(){B.update("products",p.id,{status:"approved",approved:true,reviewed:true})}}}));
+  if(toReview(p)&&p.status!=="pending"&&p.status!=="hidden")acts.appendChild(el("button",{type:"button",cls:"btn btn-green",text:t("ad_reviewed"),on:{click:function(){B.update("products",p.id,{reviewed:true})}}}));
+  if(p.status!=="hidden")acts.appendChild(el("button",{type:"button",cls:"btn btn-ghost",text:t("ad_reject"),on:{click:function(){B.update("products",p.id,{status:"hidden",reviewed:true})}}}));
   var del=el("button",{type:"button",cls:"btn btn-ghost",text:S.confirmId===p.id?t("a_sure"):t("a_delete"),on:{click:function(){if(S.confirmId!==p.id){S.confirmId=p.id;refreshAdmin();return}S.confirmId=null;B.del("productImages",p.id).catch(function(){}).then(function(){return B.del("products",p.id)})}}});acts.appendChild(del);
   box.appendChild(el("div",{cls:"row"},[th?el("img",{src:th,alt:""}):el("span",{cls:"thumb",style:"background:"+catOf(p.cat).tone}),el("div",{cls:"meta"},[el("b",{text:pName(p)}),el("span",{text:(v.shop||"?")+" · "+catOf(p.cat)[S.lang]+" · "+(p.price>0?rm(p.price):t("ask_price"))})]),el("span",{cls:"pill"+(p.status==="approved"?" on":p.status==="hidden"?" bad":""),text:t("st_"+p.status)}),acts]))});
 }
 function adminVendors(box,vs){
  if(!vs.length){box.appendChild(el("p",{cls:"note",text:t("ad_none")}));return}
  vs.sort(function(a,b){return b.createdAt-a.createdAt}).forEach(function(v){var s=vStatus(v),c=commOf(v.id),np=S.aProducts.filter(function(p){return p.ownerId===v.id}).length;
-  var acts=el("div",{cls:"acts"},[el("button",{type:"button",cls:"btn btn-ghost",text:t("ad_ext"),on:{click:function(){B.update("vendors",v.id,{accessUntil:Math.max(B.now(),v.accessUntil)+30*DAY})}}}),el("button",{type:"button",cls:"btn btn-ghost",text:t("ad_stop"),on:{click:function(){B.update("vendors",v.id,{accessUntil:B.now(),trialEndsAt:Math.min(v.trialEndsAt,B.now())})}}})]);
-  box.appendChild(el("div",{cls:"row"},[el("div",{cls:"meta"},[el("b",{text:v.shop}),el("span",{},[(v.city||"")+"، "+stateName(v.state)+" · ",el("a",{href:waLink(v.wa,"")||"#",target:"_blank",rel:"noopener",text:v.wa,dir:"ltr"}),el("br"),t("n_products",{n:np})+" · "+t("bl_until")+" "+fdate(v.accessUntil)+" · "+t("bl_due")+" "+rm(c.due)])]),el("span",{cls:"pill"+(s==="overdue"?" bad":" on"),text:t(s==="trial"?"k_trial":s==="active"?"k_active":"k_overdue")}),acts]))});
+  var acts=el("div",{cls:"acts"},[el("button",{type:"button",cls:"btn btn-ghost",text:t("ad_ext"),on:{click:function(){B.update("vendors",v.id,{accessUntil:Math.max(B.now(),v.accessUntil)+30*DAY})}}}),el("button",{type:"button",cls:"btn "+(v.hidden?"btn-green":"btn-ghost"),text:t(v.hidden?"ad_vshow":"ad_vhide"),on:{click:function(){B.update("vendors",v.id,{hidden:!v.hidden})}}})]);
+  box.appendChild(el("div",{cls:"row"},[el("div",{cls:"meta"},[el("b",{text:v.shop}),el("span",{},[(v.city||"")+"، "+stateName(v.state)+" · ",el("a",{href:waLink(v.wa,"")||"#",target:"_blank",rel:"noopener",text:v.wa,dir:"ltr"}),el("br"),t("n_products",{n:np})+" · "+t("bl_until")+" "+fdate(v.accessUntil)+" · "+t("bl_due")+" "+rm(c.due)])]),el("span",{cls:"pill"+(v.hidden||s==="overdue"?" bad":" on"),text:t(v.hidden?"k_vhidden":s==="trial"?"k_trial":s==="active"?"k_active":"k_overdue")}),acts]))});
 }
 function adminDeals(box){
  var L=S.deals.slice().sort(function(a,b){return b.createdAt-a.createdAt});if(!L.length)box.appendChild(el("p",{cls:"note",text:t("ad_none")}));
