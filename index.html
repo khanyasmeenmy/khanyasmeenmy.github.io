@@ -335,7 +335,7 @@ footer b{color:#fff;font-family:var(--f-display);font-size:20px;display:block;ma
    adminEmails: your Gmail(s). Sign in with Google using this email to open the Admin dashboard. */
 window.KY_CONFIG={
   firebase:{apiKey:"AIzaSyArFRPuLed3Zcp0b-wA15FhrK52dtiln1M",authDomain:"khan-alyasmin.firebaseapp.com",projectId:"khan-alyasmin",storageBucket:"khan-alyasmin.firebasestorage.app",messagingSenderId:"1043135321895",appId:"1:1043135321895:web:cfb8458fee08bbf3af7b02",databaseId:"default"},
-  adminEmails:["khanyasmeen.my@gmail.com"],telegram:{token:"9199913633:AAELUYm4wT8fm8-483vR8MFpFBfu0z3d5mU",chat:"9081722604"}
+  adminEmails:["khanyasmeen.my@gmail.com"]
 };
 </script>
 <header class="top">
@@ -508,7 +508,8 @@ window.KY_CONFIG={
 (function(){
 "use strict";
 var CFG=window.KY_CONFIG||{};
-function notify(text){try{var tg=CFG.telegram;if(!tg||!tg.token||!tg.chat)return;fetch("https://api.telegram.org/bot"+tg.token+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:tg.chat,text:String(text).slice(0,500),disable_web_page_preview:true})}).catch(function(){})}catch(e){}}
+/* Admin alerts are sent server-side (GitHub Actions bot); no credentials live in this page. */
+function notify(text){}
 var DAY=864e5, TRIAL_DAYS=30;
 var REDUCE=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 var ADMINS=(CFG.adminEmails||[]).map(function(e){return String(e).toLowerCase()});
