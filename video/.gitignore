@@ -1,3 +1,6 @@
 fonts/
 out/
 __pycache__/
+promo/assets/
+promo/node_modules/
+*.mp4
