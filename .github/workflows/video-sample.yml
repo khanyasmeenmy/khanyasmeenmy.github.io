@@ -1,0 +1,52 @@
+# Phase 1 test: render the two SAMPLE videos (no real store data) with free
+# local tools and send them to the owner's Telegram chat for review.
+#
+# Security notes (this repository is public, so these logs are public):
+# - Only Telegram secrets are used; no Firebase, ElevenLabs or fal.ai keys.
+# - No third-party actions: the code is fetched with plain git.
+# - The workflow token is read-only and never used to write to the repo.
+# - Secrets are passed as environment variables to one step only and are
+#   never printed; GitHub also masks them in logs.
+name: Video renderer (sample test)
+
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["video/**", ".github/workflows/video-sample.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: video-sample
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Get this commit
+        run: |
+          git init -q src
+          git -C src fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "${GITHUB_SHA}"
+          git -C src checkout -q FETCH_HEAD
+
+      - name: Install FFmpeg and Pillow (free, from Ubuntu)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg python3-pil >/dev/null
+          ffmpeg -hide_banner -version | head -1
+          /usr/bin/python3 -c "import PIL; print('Pillow', PIL.__version__)"
+
+      - name: Render sample videos
+        working-directory: src/video
+        run: /usr/bin/python3 render_samples.py --out "${RUNNER_TEMP}/out"
+
+      - name: Send to Telegram
+        working-directory: src/video
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: /usr/bin/python3 send_telegram.py "${RUNNER_TEMP}/out/results.json"
