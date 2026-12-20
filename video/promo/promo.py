@@ -631,21 +631,39 @@ class Promo:
         return out
 
 
+def load_warp(path):
+    """Optional time map: JSON {"points": [[out_t, src_t], ...]} (both increasing).
+    Output time out_t shows the source animation at src_t (piecewise linear),
+    so scenes can be re-timed to a voice-over without changing the design."""
+    pts = json.load(open(path))["points"]
+    def f(t):
+        for (a0, b0), (a1, b1) in zip(pts, pts[1:]):
+            if t <= a1:
+                return b0 + (b1 - b0) * (t - a0) / (a1 - a0)
+        return pts[-1][1]
+    return f, pts[-1][0]
+
+
 def main():
     assets, out = sys.argv[1], sys.argv[2]
     only = float(sys.argv[3]) if len(sys.argv) > 3 else None
     pr = Promo(assets)
-    if only is not None:  # preview a single frame
-        pr.frame(only).save(out)
+    warp, dur = (lambda t: t), DUR
+    if os.environ.get("PROMO_WARP"):
+        warp, dur = load_warp(os.environ["PROMO_WARP"])
+    if only is not None:  # preview a single frame (output time)
+        pr.frame(warp(only)).save(out)
         return
+    audio = os.environ.get("PROMO_AUDIO")
     cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
-           "-s", "%dx%d" % (W, H), "-r", str(FPS), "-i", "-",
-           "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-profile:v", "high", "-level", "4.2",
-           "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", out]
+           "-s", "%dx%d" % (W, H), "-r", str(FPS), "-i", "-"]
+    cmd += ["-i", audio, "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "192k", "-shortest"] if audio else ["-an"]
+    cmd += ["-c:v", "libx264", "-preset", "slow", "-crf", "17", "-profile:v", "high", "-level", "4.2",
+            "-pix_fmt", "yuv420p", "-movflags", "+faststart", out]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
-    n = int(DUR * FPS)
+    n = int(round(dur * FPS))
     for i in range(n):
-        proc.stdin.write(pr.frame(i / FPS).tobytes())
+        proc.stdin.write(pr.frame(warp(i / FPS)).tobytes())
         if i % 150 == 0:
             print("frame %d/%d" % (i, n), flush=True)
     proc.stdin.close()
