@@ -81,7 +81,7 @@ service cloud.firestore {
             && request.resource.data.status in ['approved','paused','pending']
             && ( keysOnly(['status'])
               || (request.auth.token.email_verified == true
-                  && request.resource.data.reviewed == false
+                  && request.resource.data.get('reviewed', false) == false
                   && productOk(request.resource.data)) ));
       allow delete: if isAdmin() || isOwner(resource.data.ownerId);
     }
