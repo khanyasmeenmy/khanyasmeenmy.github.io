@@ -21,3 +21,14 @@ node titles.js assets
 python3 promo.py assets promo.mp4            # or: python3 promo.py assets frame.png 12.5
 ```
 Needs Node with Playwright + Chromium, Python 3 with Pillow 10+, FFmpeg.
+
+## Reel v5 (unblurred, seller consented)
+
+Captures the live page (pass the folder holding the live `index.html`), with no blur
+(سفرة السلطان agreed), plus a product window and the shop page. Nothing is written to Firebase.
+
+```
+FIREBASE_SDK_DIR=$PWD/package node reel_capture.js <siteDir> a5
+node reel_titles.js a5
+python3 reel.py a5 reel.mp4            # or: python3 reel.py a5 f.png 3.1,9.0  (still frames)
+```
