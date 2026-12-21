@@ -2,6 +2,7 @@
 """Khan Al Yasmin reel v5: real, unblurred screenshots of the live site (seller consented)."""
 import json, math, os, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from promo import load_warp
 from promo import (W, H, FPS, NIGHT, GREEN, BRASS, GOLD, IVORY, SRC_W, SCR_W, SCR_H, SB, K, CSS, PH_W, PH_H, BEZ,
                    PHONE_CY, clamp, prog, e_out, e_inout, e_back, lerp, rounded_mask, paste, Phone, Title,
                    Background, ring, tap, sweep, burst, shine)
@@ -304,16 +305,25 @@ def main():
     d, out = sys.argv[1], sys.argv[2]
     r = Reel(d)
     if len(sys.argv) > 3:
+        warp = load_warp(os.environ["REEL_WARP"])[0] if os.environ.get("REEL_WARP") else (lambda t: t)
         for ts in sys.argv[3].split(","):
-            r.frame(float(ts)).save(out.replace(".png", "_%s.png" % ts))
+            r.frame(warp(float(ts))).save(out.replace(".png", "_%s.png" % ts))
         return
     cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "%dx%d" % (W, H),
-           "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-profile:v", "high", "-level", "4.2",
-           "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", out]
+           "-r", str(FPS), "-i", "-"]
+    # optional voice-over: REEL_AUDIO=voice.wav, and REEL_WARP=warp.json to re-time the scenes to it
+    warp, dur = (lambda t: t), DUR
+    if os.environ.get("REEL_WARP"):
+        warp, dur = load_warp(os.environ["REEL_WARP"])
+    audio = os.environ.get("REEL_AUDIO")
+    if audio:
+        cmd += ["-i", audio, "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "192k", "-shortest"]
+    cmd += ["-c:v", "libx264", "-preset", "slow", "-crf", "17", "-profile:v", "high", "-level", "4.2",
+            "-pix_fmt", "yuv420p", "-movflags", "+faststart"] + ([] if audio else ["-an"]) + [out]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
-    n = int(DUR * FPS)
+    n = int(dur * FPS)
     for i in range(n):
-        proc.stdin.write(r.frame(i / FPS).tobytes())
+        proc.stdin.write(r.frame(warp(i / FPS)).tobytes())
         if i % 150 == 0:
             print("frame %d/%d" % (i, n), flush=True)
     proc.stdin.close()
