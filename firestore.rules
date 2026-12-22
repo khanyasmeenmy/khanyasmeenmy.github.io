@@ -1,0 +1,155 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Admin = this Gmail only.
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in ['khanyasmeen.my@gmail.com'];
+    }
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return request.auth != null && request.auth.uid == uid; }
+    function str(v, lo, hi) { return v is string && v.size() >= lo && v.size() <= hi; }
+    function keysOnly(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+    function vendorDoc(uid) { return get(/databases/$(database)/documents/vendors/$(uid)).data; }
+
+    // Prices, payment details, commission rate: readable by everyone, writable by admin only.
+    match /settings/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Shop profile + subscription state. Only admin can change accessUntil and hidden
+    // (a shop is hidden only by an admin decision, never automatically).
+    match /vendors/{uid} {
+      allow read: if true;
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['shop','wa','state','city','about','createdAt','trialEndsAt','accessUntil'])
+        && str(request.resource.data.shop, 2, 60) && str(request.resource.data.wa, 8, 20)
+        && str(request.resource.data.state, 2, 30) && str(request.resource.data.city, 2, 40)
+        && str(request.resource.data.about, 0, 300)
+        && request.resource.data.trialEndsAt is number
+        && request.resource.data.trialEndsAt >= request.time.toMillis() + 28 * 86400000
+        && request.resource.data.trialEndsAt <= request.time.toMillis() + 32 * 86400000
+        && request.resource.data.accessUntil == request.resource.data.trialEndsAt;
+      allow update: if isAdmin()
+        || (isOwner(uid) && keysOnly(['shop','wa','state','city','about','logo','address','ig','fb'])
+            && str(request.resource.data.shop, 2, 60) && str(request.resource.data.wa, 8, 20)
+            && str(request.resource.data.state, 2, 30) && str(request.resource.data.city, 2, 40)
+            && str(request.resource.data.about, 0, 300)
+            && (!('logo' in request.resource.data) || str(request.resource.data.logo, 0, 45000))
+            && (!('address' in request.resource.data) || str(request.resource.data.address, 0, 120))
+            && (!('ig' in request.resource.data) || str(request.resource.data.ig, 0, 60))
+            && (!('fb' in request.resource.data) || str(request.resource.data.fb, 0, 60)));
+      allow delete: if isAdmin();
+    }
+
+    // Shop cover photo, loaded only on the shop page.
+    match /vendorCovers/{uid} {
+      allow read: if true;
+      allow create, update: if isOwner(uid)
+        && exists(/databases/$(database)/documents/vendors/$(uid))
+        && request.resource.data.keys().hasOnly(['ownerId','img'])
+        && request.resource.data.ownerId == uid
+        && str(request.resource.data.img, 0, 300000);
+      allow delete: if isAdmin() || isOwner(uid);
+    }
+
+    function productOk(d) {
+      return d.keys().hasOnly(['ownerId','name_ar','name_en','cat','price','desc','thumb','status','approved','reviewed','createdAt','updatedAt'])
+        && str(d.name_ar, 1, 80) && str(d.name_en, 0, 80) && str(d.cat, 2, 20) && str(d.desc, 0, 600)
+        && d.price is number && d.price >= 0 && d.price <= 1000000
+        && str(d.thumb, 0, 70000);
+    }
+
+    // Products go live as soon as the seller saves them. Every new or edited product
+    // carries reviewed == false so the admin can look it over afterwards and hide it.
+    // A product the admin hid stays hidden: its seller can delete it but not change it.
+    match /products/{id} {
+      allow read: if resource.data.status == 'approved' || isOwner(resource.data.ownerId) || isAdmin();
+      allow create: if signedIn() && isOwner(request.resource.data.ownerId)
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/vendors/$(request.auth.uid))
+        && request.resource.data.status in ['approved','pending']
+        && request.resource.data.get('reviewed', false) == false
+        && productOk(request.resource.data);
+      allow update: if isAdmin()
+        || (isOwner(resource.data.ownerId)
+            && resource.data.status != 'hidden'
+            && request.resource.data.ownerId == resource.data.ownerId
+            && request.resource.data.status in ['approved','paused','pending']
+            && ( keysOnly(['status'])
+              || (request.auth.token.email_verified == true
+                  && request.resource.data.get('reviewed', false) == false
+                  && productOk(request.resource.data)) ));
+      allow delete: if isAdmin() || isOwner(resource.data.ownerId);
+    }
+
+    // Full-size photo, fetched only when a product is opened.
+    match /productImages/{id} {
+      allow read: if get(/databases/$(database)/documents/products/$(id)).data.status == 'approved'
+        || isOwner(resource.data.ownerId) || isAdmin();
+      allow create, update: if isOwner(request.resource.data.ownerId)
+        && get(/databases/$(database)/documents/products/$(id)).data.ownerId == request.auth.uid
+        && get(/databases/$(database)/documents/products/$(id)).data.status != 'hidden'
+        && request.resource.data.keys().hasOnly(['ownerId','img'])
+        && str(request.resource.data.img, 0, 400000);
+      allow delete: if isAdmin() || isOwner(resource.data.ownerId);
+    }
+
+    // Orders / deals. Buyers need no account; the vendor and admin read them.
+    function dealCreateOk(d) {
+      return d.keys().hasOnly(['productId','productName','vendorId','buyerName','buyerPhone','qty','note','status','amount','commissionRate','commission','createdAt','code'])
+        && d.status == 'requested' && d.amount == 0 && d.commission == 0 && d.commissionRate == 0
+        && str(d.buyerName, 2, 60) && str(d.buyerPhone, 8, 20) && str(d.note, 0, 300)
+        && str(d.productName, 1, 80) && str(d.productId, 1, 60) && str(d.code, 4, 12)
+        && d.qty is number && d.qty >= 1 && d.qty <= 1000
+        && exists(/databases/$(database)/documents/vendors/$(d.vendorId));
+    }
+    function dealCompleteOk() {
+      let d = request.resource.data;
+      let v = vendorDoc(request.auth.uid);
+      let s = get(/databases/$(database)/documents/settings/site).data;
+      let rate = request.time.toMillis() < v.trialEndsAt ? 0 : s.commissionRate;
+      return d.amount is number && d.amount > 0 && d.amount <= 100000
+        && d.commissionRate == rate
+        && d.commission >= d.amount * rate - 0.01 && d.commission <= d.amount * rate + 0.01;
+    }
+    match /deals/{id} {
+      allow create: if dealCreateOk(request.resource.data);
+      allow read: if isOwner(resource.data.vendorId) || isAdmin();
+      allow update: if isAdmin()
+        || (isOwner(resource.data.vendorId) && resource.data.status == 'requested'
+            && request.resource.data.vendorId == resource.data.vendorId
+            && ( (request.resource.data.status == 'cancelled' && keysOnly(['status']))
+              || (request.resource.data.status == 'completed'
+                  && keysOnly(['status','amount','commissionRate','commission','completedAt','month'])
+                  && dealCompleteOk()) ));
+      allow delete: if isAdmin();
+    }
+
+    // Reports from visitors about a listing. Only admin reads or acts on them.
+    match /reports/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['productId','productName','vendorId','reason','note','createdAt','status'])
+        && str(request.resource.data.productId, 1, 60) && str(request.resource.data.productName, 0, 100)
+        && str(request.resource.data.vendorId, 1, 60) && str(request.resource.data.note, 0, 300)
+        && request.resource.data.reason in ['prohibited','scam','wrong','other']
+        && request.resource.data.status == 'open';
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Payment notices from vendors. Only admin confirms.
+    match /payments/{id} {
+      allow create: if isOwner(request.resource.data.vendorId)
+        && request.resource.data.keys().hasOnly(['vendorId','kind','amount','method','ref','proof','status','createdAt'])
+        && request.resource.data.status == 'submitted'
+        && request.resource.data.kind in ['subscription','commission']
+        && request.resource.data.amount is number && request.resource.data.amount > 0 && request.resource.data.amount <= 100000
+        && str(request.resource.data.ref, 2, 60) && str(request.resource.data.method, 2, 10)
+        && str(request.resource.data.proof, 0, 150000);
+      allow read: if isOwner(resource.data.vendorId) || isAdmin();
+      allow update, delete: if isAdmin();
+    }
+  }
+}
