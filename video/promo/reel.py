@@ -92,7 +92,7 @@ class Reel:
         sc.putalpha(Image.linear_gradient("L").resize((W, 640)).point(lambda v: int((255 - v) * 0.92)))
         self.scrim = sc
         self.btn = (44, 576, 302, 48)
-        tt = self.timg.get("k_order") or self.timg["s_order"]
+        tt = self.timg.get("k_order") or self.timg.get("s_order") or self.timg["d_order"]
         pw, ph_ = tt.width + 80, tt.height + 30
         plate = Image.new("RGBA", (pw + 60, ph_ + 60), (0, 0, 0, 0))
         ImageDraw.Draw(plate).rounded_rectangle((30, 40, pw + 30, ph_ + 40), 44, fill=(0, 0, 0, 120))

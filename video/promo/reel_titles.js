@@ -14,7 +14,7 @@ const meta = JSON.parse(fs.readFileSync(path.join(OUT, 'meta.json'), 'utf8'));
 
 // [id, lines], each line: [text, style]. Styles: h = headline, g = gold headline,
 // s = small, brand = brand name (site display face), url = address pill text.
-const TITLES = [
+const TITLES_DEFAULT = [
   ['brand', [['خان الياسمين', 'brand']]],
   ['tagline', [['سوق السوريين في ماليزيا', 's']]],
   ['k_hook', [['طعم البيت السوري', 'h'], ['صار قريب منك', 'g']]],
@@ -28,6 +28,8 @@ const TITLES = [
   ['t_visit', [['زوروا خان الياسمين', 'h2']]],
   ['url', [['khanyasmeenmy.github.io', 'url']]],
 ];
+// TITLES_JSON=file.json renders another reel's titles (same [id, lines] format).
+const TITLES = process.env.TITLES_JSON ? JSON.parse(fs.readFileSync(process.env.TITLES_JSON, 'utf8')) : TITLES_DEFAULT;
 
 const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@500;600;700&display=block');
