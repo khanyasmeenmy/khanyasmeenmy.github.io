@@ -44,6 +44,9 @@ html,body{margin:0;background:transparent}
 .s{font-size:46px;font-weight:600;color:#E9D9B2;letter-spacing:.2px}
 .brand{font-family:'Reem Kufi','IBM Plex Sans Arabic';font-size:120px;font-weight:700;color:#F6F1E6;line-height:1.25}
 .url{direction:ltr;font-size:50px;font-weight:700;color:#08241A;letter-spacing:.5px}
+.n{font-size:60px;font-weight:700;color:#F6F1E6;line-height:1.25}
+.big{font-size:150px;font-weight:700;color:#E2C27A;line-height:1.1}
+.vs{font-family:'Reem Kufi','IBM Plex Sans Arabic';font-size:120px;font-weight:700;color:#08241A;line-height:1}
 .w{display:inline-block}
 `;
 
