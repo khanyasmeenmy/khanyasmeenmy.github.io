@@ -1,15 +1,17 @@
 // Renders index.html frame by frame (window.renderAt(t)) to an MP4, or test frames.
-// Usage: node render.js <assetsDir: node_modules/ and img/> out.mp4 [--dur 34] [--t 1,2,3]
+// Usage: node render.js <assetsDir: node_modules/ and img/> out.mp4 [--page newyear.html] [--dur 34] [--t 1,2,3]
 // Optional: --audio voice.wav  --warp warp.json ({"points":[[out_t,src_t],...]})
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path'), { spawn } = require('child_process');
 const A = process.argv.slice(2), opt = k => { const i = A.indexOf(k); return i >= 0 ? A[i + 1] : null; };
 const ASSETS = path.resolve(A[0]), OUT = path.resolve(A[1]), HERE = __dirname, FPS = 30;
+const PAGE = opt('--page') || 'index.html';   // or newyear.html
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png' };
 const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]);
-  const f = u === '/' || u === '/index.html' ? path.join(HERE, 'index.html') : path.join(ASSETS, u);
-  if (!f.startsWith(ASSETS) && f !== path.join(HERE, 'index.html')) { r.writeHead(403); return r.end(); }
+  const page = path.join(HERE, PAGE);
+  const f = u === '/' || u === '/' + PAGE ? page : path.join(ASSETS, u);
+  if (!f.startsWith(ASSETS) && f !== page) { r.writeHead(403); return r.end(); }
   fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' }); r.end(b); });
 }).listen(8131);
 let warp = t => t, dur = parseFloat(opt('--dur') || '34');
@@ -23,7 +25,7 @@ if (opt('--warp')) {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'], ...(proxy ? { proxy: { server: proxy, bypass: '127.0.0.1,localhost' } } : {}) });
   const pg = await b.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
   pg.on('pageerror', e => console.error('pageerror', e.message));
-  await pg.goto('http://127.0.0.1:8131/index.html');
+  await pg.goto('http://127.0.0.1:8131/' + PAGE);
   await pg.waitForFunction(() => document.title === 'ready', null, { timeout: 120000 });
   if (opt('--t')) {
     for (const ts of opt('--t').split(',')) { await pg.evaluate(t => window.renderAt(t), warp(parseFloat(ts))); await pg.screenshot({ path: OUT.replace('.png', `_${ts}.png`) }); }
