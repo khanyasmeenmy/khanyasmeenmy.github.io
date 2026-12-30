@@ -383,7 +383,7 @@ const CAPS = [
   { t0: 6.6, t1: 9.4, y: 420, lines: [['✓ أعرض منتجاتي بنفسي', 'ck']] },
   { t0: 7.6, t1: 9.4, y: 540, lines: [['✓ أوصل لزباين بماليزيا', 'ck']] },
   { t0: 8.6, t1: 9.4, y: 660, lines: [['✓ وأول شهر مجاني', 'ckg']] },
-  { t0: 10.0, t1: 13.2, y: 220, lines: [['وطعم البيت', 'h'], ['صار قريب منك', 'g']] },
+  { t0: 10.0, t1: 13.2, y: 220, lines: [['لكل شغل سوري', 'h'], ['مكان بخان الياسمين', 'mg']] },
   { t0: 13.8, t1: null, y: 200, lines: [['سنة سعيدة', 'g'], ['من خان الياسمين', 'm']] },
   { t0: 14.8, t1: null, y: 1290, lines: [['خان الياسمين', 'brand'], ['سوق السوريين في ماليزيا', 's']] },
   { t0: 15.4, t1: null, y: 1620, lines: [['<span class="url">khanyasmeenmy.github.io</span>', 'x']], raw: true },
@@ -435,13 +435,15 @@ window.renderAt = function (t) {
     camera.position.set(Math.sin(p * 3) * .3, 2.4, lerp(3.5, -6.5, eInOut(p))); camera.lookAt(0, 1.6, camera.position.z - 6); camera.fov = 58;
     u.stalls.forEach((s, i) => { const q = eBack(prog(t, 5.2 + i * .5, 5.7 + i * .5)); s.pivot.rotation.x = lerp(-Math.PI / 2, 0, q); s.board.visible = q > 0; });
     flash = 1 - prog(t, 5.0, 5.35) + prog(t, 9.35, 9.6);
-  } else if (t < 13.4) {                 // ---- real dishes
+  } else if (t < 13.4) {                 // ---- generic goods turning (no seller's products)
     show('dish');
     scene.environmentIntensity = .8; scene.background = new THREE.Color(0x1a0f07); scene.fog = new THREE.Fog(0x1a0f07, 8, 22);
     const p = (t - 9.6) / 3.8;
-    dishCards.forEach((m, i) => { const a = i / dishCards.length * Math.PI * 2 + p * Math.PI * 1.1;
-      m.position.set(Math.sin(a) * 3.1, .2 + .15 * Math.sin(t * 1.5 + i), Math.cos(a) * 3.1); m.lookAt(0, .2, 0); m.rotateY(Math.PI); });
-    camera.position.set(0, .7, lerp(10.4, 9.6, p)); camera.lookAt(0, -.05, 0);
+    dishCards.forEach((m, i) => { const a = i / dishCards.length * Math.PI * 2 + p * Math.PI * .9;
+      const pin = eBack(prog(t, 9.7 + i * .08, 10.2 + i * .08));
+      m.position.set(Math.sin(a) * 2.5, -.2 + .12 * Math.sin(t * 1.7 + i) + (1 - pin) * -3, Math.cos(a) * 2.5);
+      m.rotation.set(.15 * Math.sin(t + i), t * .9 + i, 0); m.scale.setScalar(2.3 * Math.max(.01, pin)); });
+    camera.position.set(0, 1.5, lerp(8.6, 7.8, p)); camera.lookAt(0, -.3, 0);
     flash = 1 - prog(t, 9.6, 9.95); fade = prog(t, 13.1, 13.4);
   } else {                               // ---- logo, fireworks, address
     show('end'); const u = G.end.userData; fwScene = 'close'; STARS.visible = true;
@@ -463,15 +465,43 @@ window.renderAt = function (t) {
 };
 
 (async () => {
-  const cards = await Promise.all([0, 1, 2, 3, 4, 5].map(i => tex(`/img/card_${i}.jpg`)));
-  G.market.userData.stalls.forEach((s, i) => { s.board.material.map = cards[i]; s.board.material.emissiveMap = cards[i]; s.board.material.needsUpdate = true; });
-  const photos = await Promise.all([0, 1, 2, 3, 4, 5, 6, 7].map(i => tex(`/img/photo_${i}.jpg`)));
-  photos.forEach(ph => {
-    const g = new THREE.Group();
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.64), new THREE.MeshBasicMaterial({ map: ph, side: THREE.DoubleSide, toneMapped: false }));
-    const f = new THREE.Mesh(new THREE.BoxGeometry(2.32, 1.76, .04), goldM); f.position.z = -.03;
-    g.add(f, m); G.dish.add(g); dishCards.push(g);
-  });
+  await document.fonts.ready;
+  // stall boards: the site's own six category names (no seller's products)
+  const CATS = ['أكل وحلويات', 'مونة وبهارات', 'صابون وعطور', 'تراثيات وحرف', 'أزياء وتطريز', 'خدمات'];
+  const signTex = name => {
+    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 626; const g = cv.getContext('2d');
+    g.fillStyle = '#F6F1E6'; g.fillRect(0, 0, 512, 626);
+    g.fillStyle = '#0E5A36'; g.fillRect(0, 0, 512, 150);
+    g.strokeStyle = '#B8913F'; g.lineWidth = 14; g.strokeRect(18, 18, 476, 590);
+    g.direction = 'rtl'; g.textAlign = 'center'; g.fillStyle = '#E2C27A'; g.font = "700 46px 'Reem Kufi','IBM Plex Sans Arabic'"; g.fillText('خان الياسمين', 256, 102);
+    g.fillStyle = '#08241A'; g.font = "700 84px 'IBM Plex Sans Arabic'";
+    const w = name.split(' '); const lines = w.length > 1 ? [w[0], w.slice(1).join(' ')] : [name];
+    lines.forEach((l, i) => g.fillText(l, 256, (lines.length > 1 ? 330 : 380) + i * 110));
+    g.fillStyle = '#B8913F'; g.fillRect(176, 520, 160, 8);
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+  };
+  G.market.userData.stalls.forEach((s, i) => { const t = signTex(CATS[i]); s.board.material.map = t; s.board.material.emissiveMap = t; s.board.material.needsUpdate = true; });
+  // generic goods (no brand, no seller, no price)
+  const tat = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d');
+    g.fillStyle = '#1b1414'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#c8102e';
+    for (let y = 8; y < 128; y += 32) for (let x = 8; x < 128; x += 32) { g.beginPath(); g.moveTo(x + 8, y); g.lineTo(x + 16, y + 8); g.lineTo(x + 8, y + 16); g.lineTo(x, y + 8); g.fill(); }
+    g.fillStyle = '#e2c27a'; g.fillRect(0, 60, 128, 6); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); return t; })();
+  const lathe = (pts, m) => new THREE.Mesh(new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), 48), m);
+  const goods = [];
+  const add = o => { o.traverse(c => { if (c.isMesh) c.castShadow = true; }); const g = new THREE.Group(); g.add(o); G.dish.add(g); goods.push(g); };
+  const jar = c => { const o = new THREE.Group(); o.add(new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, .3, 32), new THREE.MeshPhysicalMaterial({ color: c, roughness: .15, transmission: .2, thickness: .3 }))); const l = new THREE.Mesh(new THREE.CylinderGeometry(.13, .13, .06, 32), brassM); l.position.y = .18; o.add(l); return o; };
+  add(jar(0xd9a441));
+  add(new THREE.Mesh(new RoundedBoxGeometry(.34, .14, .22, 4, .05), ivoryM));
+  { const o = new THREE.Group(); o.add(lathe([[0, 0], [.2, .02], [.24, .1], [.22, .14]], brassM)); const pile = new THREE.Mesh(new THREE.ConeGeometry(.2, .16, 32), mat(0xb5481f, { roughness: .9 })); pile.position.y = .2; o.add(pile); add(o); }
+  add(new THREE.Mesh(new RoundedBoxGeometry(.4, .1, .3, 4, .04), mat(0xffffff, { map: tat, roughness: .8 })));
+  add(lathe([[0, 0], [.1, 0], [.16, .08], [.17, .18], [.1, .3], [.06, .36], [.08, .4]], mat(0xb5653a, { roughness: .8 })));
+  { const o = lathe([[0, 0], [.13, 0], [.15, .1], [.1, .2], [.06, .26], [.07, .34], [.03, .4], [0, .42]], brassM);
+    const sp = new THREE.Mesh(new THREE.CylinderGeometry(.015, .03, .26, 12), brassM); sp.position.set(.14, .26, 0); sp.rotation.z = -.9; o.add(sp); add(o); }
+  add(jar(0x7a2e1f));
+  { const o = new THREE.Group(); o.add(new THREE.Mesh(new RoundedBoxGeometry(.28, .28, .28, 3, .03), greenM)); const r1 = new THREE.Mesh(new THREE.BoxGeometry(.3, .3, .05), goldM); o.add(r1); const r2 = r1.clone(); r2.rotation.y = Math.PI / 2; o.add(r2); add(o); }
+  add(new THREE.Mesh(new RoundedBoxGeometry(.3, .13, .2, 4, .05), mat(0xc9d7a6, { roughness: .6 })));
+  goods.forEach(g => dishCards.push(g));
+  const key = new THREE.SpotLight(0xffe2b0, 40, 20, Math.PI / 5, .5, 1.2); key.position.set(2, 6, 6); G.dish.add(key); G.dish.add(key.target);
   await buildGlobe();
   await document.fonts.ready;
   window.renderAt(0);
